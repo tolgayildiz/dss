@@ -1,0 +1,371 @@
+<!-- #region Toolbar -->
+<dx-toolbar>
+
+    <dxi-item location="center" widget="dxButton" locateInMenu="never">
+      <div [ngClass]="infoClass" (click)="navigateToTab('info')">
+        <b>Açıklama</b>
+      </div>
+    </dxi-item>
+
+    <dxi-item location="center" widget="dxButton" locateInMenu="never">
+      <div [ngClass]="paramClass" (click)="navigateToTab('param')">
+        <b>Kriterler</b>
+      </div>
+    </dxi-item>
+
+    <dxi-item location="center" widget="dxButton" locateInMenu="never">
+      <div [ngClass]="dataClass" (click)="navigateToTab('data')">
+        <b>{{ dssData.dataTitle }}</b>
+      </div>
+    </dxi-item>
+
+    <dxi-item location="center" widget="dxButton" locateInMenu="never">
+      <div [ngClass]="valueClass" (click)="navigateToTab('value')">
+        <b>Veriler</b>
+      </div>
+    </dxi-item>
+
+    <dxi-item location="center" widget="dxButton" locateInMenu="never">
+      <div [ngClass]="modelClass" (click)="navigateToTab('model')">
+        <b>Sonuç</b>
+      </div>
+    </dxi-item>
+
+
+    <dxi-item
+      location="after"
+      widget="dxButton"
+      locateInMenu="auto"
+      [options]="{
+        text: 'Yeni',
+        icon: 'plus',
+        type: 'danger',
+        stylingMode: 'contained',
+        onClick: newButtonClick
+      }"
+    >
+    </dxi-item>
+
+    <dxi-item
+      location="after"
+      widget="dxButton"
+      locateInMenu="auto"
+      [options]="{
+        text: 'Aç',
+        icon: 'folder',
+        type: 'default',
+        stylingMode: 'contained',
+        onClick: openButtonClick
+      }"
+    >
+    </dxi-item>
+
+    <dxi-item
+      location="after"
+      widget="dxButton"
+      locateInMenu="auto"
+      [options]="{
+        text: 'Kaydet',
+        icon: 'save',
+        type: 'success',
+        stylingMode: 'contained',
+        onClick: saveButtonClick
+      }"
+    >
+    </dxi-item>
+
+</dx-toolbar>
+<!-- #endregion -->
+
+<!-- #region Tab Detail -->
+<ng-container *ngIf="selectedTabNumber === 0">
+  <div id="form-container">
+    <dx-form id="form" [colCount]="1" [formData]="dssData">
+
+      <dxi-item itemType="group" caption="Açıklama" name="params-container">
+        
+        <dxi-item dataField="name">
+          <dxo-label [text]="'Açıklama'"></dxo-label>
+        </dxi-item>
+
+        <dxi-item dataField="dataTitle" caption="Veri Başlığı">
+          <dxo-label [text]="'Veri Başlığı'"></dxo-label>
+        </dxi-item>
+      </dxi-item>
+  
+    </dx-form>
+  </div>
+
+  <div class="dss-info">
+    <b> {{ dssDetail }} </b>
+    <br/>
+    <p> {{ dssText }} </p>
+  </div>
+
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Params -->
+<ng-container *ngIf="selectedTabNumber === 1">
+  <div id="form-container">
+    <dx-form id="form" [colCount]="1" [formData]="dssData" (onFieldDataChanged)="paramDataChanged($event)">
+
+      <dxi-item itemType="group" caption="Kriterler" name="params-container">
+
+        <dxi-item
+          itemType="group"
+          [colCount]="2"
+        >
+          <dxi-item
+            itemType="button"
+            horizontalAlignment="left"
+            cssClass="add-button"
+            [buttonOptions]="addParamButtonOptions"
+          >
+          </dxi-item>
+          <dxi-item
+            itemType="button"
+            horizontalAlignment="right"
+            cssClass="add-button"
+            [buttonOptions]="calcParamButtonOptions"
+          >
+          </dxi-item>
+        </dxi-item>
+
+        <dxi-item
+          itemType="group"
+          [colCount]="3"
+          name="params"
+          *ngFor="let param of dssData.params; let i = index"
+        >
+
+          <dxi-item
+            [dataField]="'params[' + i + '].name'"
+          >
+            <dxo-label [text]="'Kriter ' + (i + 1)"> </dxo-label>
+          </dxi-item>
+
+          <dxi-item
+            [dataField]="'params[' + i + '].value'"
+          >
+            <dxo-label [text]="'Ağırlık ' + (i + 1)"> </dxo-label>
+          </dxi-item>
+
+          <dxi-item
+            [dataField]="'params[' + i + '].rate'"
+            [editorOptions]="disabledEditorOptions"
+          >
+          <dxo-label [text]="'Hesaplanan % Ağırlık ' + (i + 1)"> </dxo-label>
+        </dxi-item>
+
+        </dxi-item>
+      </dxi-item>
+  
+    </dx-form>
+  </div>
+
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Data -->
+<ng-container *ngIf="selectedTabNumber === 2">
+  <div id="form-container">
+    <dx-form id="form" [colCount]="1" [formData]="dssData">
+
+      <dxi-item itemType="group" [caption]="dssData.dataTitle" name="datas-container">
+        <dxi-item
+        itemType="button"
+        horizontalAlignment="left"
+        cssClass="add-button"
+        [buttonOptions]="addDataButtonOptions"
+      >
+      </dxi-item>
+        <dxi-item
+          itemType="group"
+          [colCount]="1"
+          name="datas"
+          *ngFor="let data of dssData.datas; let i = index"
+        >
+
+          <dxi-item
+            [dataField]="'datas[' + i + '].name'"
+          >
+            <dxo-label [text]="dssData.dataTitle + ' ' + (i + 1)"> </dxo-label>
+          </dxi-item>
+
+        </dxi-item>
+      </dxi-item>
+  
+    </dx-form>
+  </div>
+
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Value -->
+<ng-container *ngIf="selectedTabNumber === 3">
+  <div id="form-container">
+
+    <dx-form id="form" [colCount]="1" [formData]="dssData">
+
+      <dxi-item itemType="group" [caption]="'Veriler'" name="datas-container">
+        
+        <dx-data-grid
+          id="gridContainer"
+          [dataSource]="dssGridData"
+          keyExpr="ID"
+          [columns]="dssGridColumns"
+          [showBorders]="true"
+          [showColumnLines]="true"
+          [columnAutoWidth]="true"
+          [showRowLines]="true"
+          [rowAlternationEnabled]="true"
+          [allowColumnReordering]="false"
+          (onRowUpdated)="onRowUpdated($event)"
+          (onExporting)="onExporting($event)"
+        >
+          <dxo-editing
+            mode="cell"
+            [allowUpdating]="true"
+            [allowAdding]="false"
+            [allowDeleting]="false"
+          >
+          </dxo-editing>
+    
+          <dxo-sorting mode="multiple"></dxo-sorting>
+
+          <dxo-export [enabled]="true"></dxo-export>
+    
+        </dx-data-grid>
+        
+      </dxi-item>
+  
+    </dx-form>
+
+  </div>
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Result Smart -->
+<ng-container *ngIf="selectedTabNumber === 4 && module==='smart'">
+  <div id="form-container">
+
+    <dx-form id="form" [colCount]="1" [formData]="dssData">
+
+      <dxi-item itemType="group" [caption]="dssName + 'Analiz Sonuçları'" name="datas-container">
+        
+        <dx-data-grid
+          id="gridContainer"
+          [dataSource]="dssResultData"
+          keyExpr="ID"
+          [columns]="dssGridColumns"
+          [showBorders]="true"
+          [showColumnLines]="true"
+          [columnAutoWidth]="true"
+          [showRowLines]="true"
+          [rowAlternationEnabled]="true"
+          [allowColumnReordering]="false"
+          (onCellPrepared)="onCellPrepared($event)"
+          (onExporting)="onExporting($event)"
+        >
+          <dxo-editing
+            mode="cell"
+            [allowUpdating]="false"
+            [allowAdding]="false"
+            [allowDeleting]="false"
+          >
+          </dxo-editing>
+    
+          <dxo-sorting mode="none"></dxo-sorting>
+
+          <dxo-export [enabled]="true"></dxo-export>
+    
+        </dx-data-grid>
+        
+      </dxi-item>
+  
+    </dx-form>
+
+  </div>
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Result Topsis -->
+<ng-container *ngIf="selectedTabNumber === 4 && module==='topsis'">
+  <div id="form-container">
+
+    <dx-form id="form" [colCount]="1" [formData]="dssData">
+
+      <dxi-item itemType="group" [caption]="' Normalize Edilmiş Veri '" name="datas-container">
+        
+        <dx-data-grid
+          id="gridContainer"
+          [dataSource]="dssResultData"
+          keyExpr="ID"
+          [columns]="dssGridColumns"
+          [showBorders]="true"
+          [showColumnLines]="true"
+          [columnAutoWidth]="true"
+          [showRowLines]="true"
+          [rowAlternationEnabled]="true"
+          [allowColumnReordering]="false"
+          (onCellPrepared)="onCellPrepared($event)"
+          (onExporting)="onExporting($event)"
+        >
+          <dxo-editing
+            mode="cell"
+            [allowUpdating]="false"
+            [allowAdding]="false"
+            [allowDeleting]="false"
+          >
+          </dxo-editing>
+    
+          <dxo-sorting mode="none"></dxo-sorting>
+
+          <dxo-export [enabled]="false"></dxo-export>
+    
+        </dx-data-grid>
+        
+      </dxi-item>
+
+    </dx-form>
+
+  </div>
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Chart -->
+<ng-container *ngIf="selectedTabNumber === 5">
+  <div id="form-container">
+
+    <dx-polar-chart
+      id="chart"
+      [useSpiderWeb]="true"
+      [title]="'Kriterlere Göre ' + dssData.dataTitle + ' Karşılaştırması'"
+      [dataSource]="dssChartData"
+    >
+      <dxi-series valueField="apples" name="Apples"></dxi-series>
+      <dxi-series valueField="grapes" name="Grapes"></dxi-series>
+      <dxi-series valueField="lemons" name="Lemons"></dxi-series>
+      <dxi-series valueField="oranges" name="Oranges"></dxi-series>
+
+      <dxo-common-series-settings type="line"></dxo-common-series-settings>
+      <dxo-export [enabled]="true"></dxo-export>
+      <dxo-tooltip [enabled]="true"></dxo-tooltip>
+    </dx-polar-chart>
+
+  </div>
+</ng-container>
+<!-- #endregion -->
+
+<!-- #region Tab Not Developed -->
+<ng-container *ngIf="selectedTabNumber === 99">
+  <div id="form-container">
+
+    <div class="not-developed">
+      <b>Bu Analiz yöntemi için henüz geliştirme yapılmamıştır.</b>
+    </div>
+
+  </div>
+</ng-container>
+<!-- #endregion -->

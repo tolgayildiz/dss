@@ -1,0 +1,32 @@
+<header>
+  <dx-toolbar class="header-toolbar">
+    <dxi-item
+      *ngIf="menuToggleEnabled"
+      location="before"
+      widget="dxButton"
+      cssClass="menu-button"
+      [options]="{
+        icon: 'menu',
+        stylingMode: 'text',
+        onClick: toggleMenu
+      }"
+    >
+    </dxi-item>
+    <dxi-item
+      location="before"
+      cssClass="header-title"
+      *ngIf="title"
+    >
+      <div (click)="navigateToHome()">
+        <b>{{ title }}</b>
+      </div>
+    </dxi-item>
+
+    <dxi-item location="after" locateInMenu="never">
+      <ng-container *dxTemplate>
+        <theme-switcher></theme-switcher>
+      </ng-container>
+    </dxi-item>
+
+  </dx-toolbar>
+</header>
